@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JURAGAN DIMSUM — Retro Diner Menu & WhatsApp Order</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Retro 1950s American Diner Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@400;600;700&family=Lobster&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --diner-red: #B3191F;
+      --diner-crimson: #7A1015;
+      --diner-cream: #FDF0B8;
+      --diner-paper: #F4ECE0;
+      --diner-yellow: #F9B824;
+      --diner-ink: #2B0D0F;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Oswald', sans-serif;
+      background-color: var(--diner-cream);
+      color: var(--diner-ink);
+      overflow-x: hidden;
+    }
+
+    /* Typography helpers */
+    .font-slab { font-family: 'Alfa Slab One', serif; letter-spacing: 0.02em; }
+    .font-script { font-family: 'Lobster', cursive; }
+    .font-diner { font-family: 'Oswald', sans-serif; }
+    .font-mono-receipt { font-family: 'Courier Prime', 'IBM Plex Mono', monospace; }
+
+    /* Classic Red & Cream Checkerboard Pattern */
+    .checker-strip {
+      height: 22px;
+      width: 100%;
+      background-image:
+        linear-gradient(45deg, var(--diner-red) 25%, transparent 25%),
+        linear-gradient(-45deg, var(--diner-red) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, var(--diner-red) 75%),
+        linear-gradient(-45deg, transparent 75%, var(--diner-red) 75%);
+      background-size: 22px 22px;
+      background-position: 0 0, 0 11px, 11px -11px, -11px 0px;
+      background-color: var(--diner-cream);
+    }
+
+    .checker-side {
+      width: 18px;
+      background-image:
+        linear-gradient(45deg, var(--diner-red) 25%, transparent 25%),
+        linear-gradient(-45deg, var(--diner-red) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, var(--diner-red) 75%),
+        linear-gradient(-45deg, transparent 75%, var(--diner-red) 75%);
+      background-size: 18px 18px;
+      background-position: 0 0, 0 9px, 9px -9px, -9px 0px;
+      background-color: var(--diner-cream);
+    }
+
+    /* Retro Signage Headline Shadow */
+    .retro-headline-shadow {
+      text-shadow:
+        4px 4px 0px var(--diner-crimson),
+        7px 7px 0px var(--diner-ink);
+    }
+
+    .retro-btn {
+      border: 3px solid var(--diner-ink);
+      box-shadow: 4px 4px 0px var(--diner-ink);
+      transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.2s ease;
+      cursor: pointer;
+    }
+    .retro-btn:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0px var(--diner-ink);
+    }
+    .retro-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px var(--diner-ink);
+    }
+
+    .retro-card {
+      background-color: #FFF8E1;
+      border: 3px solid var(--diner-ink);
+      box-shadow: 5px 5px 0px var(--diner-ink);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .retro-card:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 8px 8px 0px var(--diner-ink);
+    }
+
+    /* Physics Dimsum Container strictly inside #cover-slide */
+    #physics-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .phys-icon {
+      position: absolute;
+      top: 0;
+      left: 0;
+      will-change: transform;
+      user-select: none;
+      opacity: 0.26;
+      filter: drop-shadow(0 3px 4px rgba(43,13,15,0.28));
+    }
+
+    /* Staggered Circular Dish Cascade on Cover Slide */
+    .cascade-dish {
+      position: relative;
+      border-radius: 9999px;
+      background: transparent;
+      filter: drop-shadow(0 16px 24px rgba(43, 13, 15, 0.45));
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .cascade-dish:hover {
+      transform: scale(1.06) rotate(-3deg);
+      z-index: 15;
+    }
+
+    /* Bocado-style Rotating Carousel */
+    #menu-slide {
+      transition: background-color 0.65s cubic-bezier(0.22, 1, 0.36, 1), color 0.65s ease;
+    }
+    .hero-plate {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transition: all 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform, opacity;
+      user-select: none;
+    }
+    .hero-plate.active {
+      transform: translate(-50%, -50%) scale(1) rotate(0deg);
+      opacity: 1;
+      z-index: 20;
+    }
+    .hero-plate.prev {
+      transform: translate(calc(-50% - 40vw), -50%) scale(0.62) rotate(-34deg);
+      opacity: 0.9;
+      z-index: 10;
+    }
+    .hero-plate.next {
+      transform: translate(calc(-50% + 40vw), -50%) scale(0.62) rotate(34deg);
+      opacity: 0.9;
+      z-index: 10;
+    }
+    @media (min-width: 768px) {
+      .hero-plate.prev {
+        transform: translate(calc(-50% - 34vw), -50%) scale(0.68) rotate(-28deg);
+      }
+      .hero-plate.next {
+        transform: translate(calc(-50% + 34vw), -50%) scale(0.68) rotate(28deg);
+      }
+    }
+    .hero-plate.hidden-plate {
+      transform: translate(-50%, -50%) scale(0.35) rotate(80deg);
+      opacity: 0;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* Marquee Ticker */
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      animation: marquee 24s linear infinite;
+    }
+    .marquee-track:hover {
+      animation-play-state: paused;
+    }
+    @keyframes marquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* Badge pop animation when adding item */
+    @keyframes badgePop {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.38) rotate(-6deg); }
+      100% { transform: scale(1); }
+    }
+    .badge-pop {
+      animation: badgePop 0.32s ease;
+    }
+
+    /* Slide-Up Paper Receipt Animation */
+    @keyframes receiptSlipUp {
+      0% { transform: translateY(105%) rotate(1.5deg); opacity: 0.4; }
+      75% { transform: translateY(-2.5%) rotate(-0.5deg); opacity: 1; }
+      100% { transform: translateY(0%) rotate(0deg); opacity: 1; }
+    }
+    .receipt-animate-in {
+      animation: receiptSlipUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Vintage Serrated Paper Receipt */
+    .paper-receipt {
+      background-color: var(--diner-paper);
+      background-image:
+        radial-gradient(rgba(43, 13, 15, 0.04) 1px, transparent 0);
+      background-size: 10px 10px;
+      position: relative;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+    }
+    .paper-receipt::before,
+    .paper-receipt::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 14px;
+      background-size: 20px 14px;
+      background-repeat: repeat-x;
+    }
+    .paper-receipt::before {
+      top: -13px;
+      background-image:
+        linear-gradient(135deg, transparent 50%, var(--diner-paper) 50%),
+        linear-gradient(225deg, transparent 50%, var(--diner-paper) 50%);
+    }
+    .paper-receipt::after {
+      bottom: -13px;
+      background-image:
+        linear-gradient(45deg, transparent 50%, var(--diner-paper) 50%),
+        linear-gradient(315deg, transparent 50%, var(--diner-paper) 50%);
+    }
+
+    /* Dotted leader lines inside receipt */
+    .receipt-dots {
+      flex: 1;
+      border-bottom: 2px dotted rgba(43, 13, 15, 0.45);
+      margin: 0 8px;
+      transform: translateY(-4px);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-[#B3191F] selection:text-[#FDF0B8]">
+
+  <!-- Top Checkerboard Border -->
+  <div class="checker-strip border-b-[3px] border-[#2B0D0F]"></div>
+
+  <!-- ===================================== -->
+  <!-- STICKY NAVBAR                         -->
+  <!-- ===================================== -->
+  <header class="sticky top-0 z-40 bg-[#FDF0B8]/95 backdrop-blur border-b-[3px] border-[#2B0D0F]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <!-- Left: Custom Cute Dimsum Mascot SVG + Brand Name -->
+      <a href="#cover-slide" class="flex items-center gap-2.5 group">
+        <div class="w-11 h-11 rounded-full bg-[#F9B824] border-[2.5px] border-[#2B0D0F] shadow-[2px_2px_0_#2B0D0F] flex items-center justify-center overflow-hidden shrink-0 group-hover:rotate-6 transition-transform">
+          <!-- Cute Smiling Bao Mascot holding red chopsticks & bamboo steamer -->
+          <svg viewBox="0 0 80 80" class="w-10 h-10">
+            <!-- Bao Head -->
+            <ellipse cx="38" cy="40" rx="26" ry="23" fill="#FFF7DC" stroke="#2B0D0F" stroke-width="2.5"/>
+            <!-- Little Hair Tufts -->
+            <path d="M27,20 Q29,12 34,17 Q37,10 41,17 Q45,12 46,19" fill="#FFF7DC" stroke="#2B0D0F" stroke-width="2" stroke-linejoin="round"/>
+            <!-- Glossy highlight -->
+            <ellipse cx="22" cy="34" rx="3" ry="6" fill="#FFFFFF" opacity="0.85" transform="rotate(15 22 34)"/>
+            <!-- Cute Eyes -->
+            <circle cx="30" cy="39" r="4" fill="#2B0D0F"/>
+            <circle cx="28.8" cy="37.6" r="1.4" fill="#FFFFFF"/>
+            <circle cx="46" cy="39" r="4" fill="#2B0D0F"/>
+            <circle cx="44.8" cy="37.6" r="1.4" fill="#FFFFFF"/>
+            <!-- Eyebrows -->
+            <path d="M26,31 Q30,29 33,31" fill="none" stroke="#2B0D0F" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M43,31 Q46,29 50,31" fill="none" stroke="#2B0D0F" stroke-width="1.8" stroke-linecap="round"/>
+            <!-- Big Happy Smile -->
+            <path d="M32,46 Q38,57 44,46 Z" fill="#8E2B1E" stroke="#2B0D0F" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M34,51 Q38,55 42,51 Q38,49 34,51 Z" fill="#F29E4C"/>
+            <!-- Red Chopsticks on left hand -->
+            <g transform="rotate(-18 18 52)">
+              <rect x="6" y="48" width="22" height="3.2" rx="1.6" fill="#C92A2A" stroke="#2B0D0F" stroke-width="1.4"/>
+              <rect x="7" y="53" width="21" height="3.2" rx="1.6" fill="#B3191F" stroke="#2B0D0F" stroke-width="1.4"/>
+            </g>
+            <!-- Bamboo Steamer on right hand -->
+            <g transform="translate(50,48)">
+              <ellipse cx="12" cy="4" rx="11" ry="5" fill="#D4A373" stroke="#2B0D0F" stroke-width="1.8"/>
+              <rect x="1" y="4" width="22" height="10" rx="2" fill="#C28D58" stroke="#2B0D0F" stroke-width="1.8"/>
+              <path d="M1,9 L23,9" stroke="#2B0D0F" stroke-width="1.2"/>
+              <!-- Tiny dimsum inside steamer -->
+              <circle cx="8" cy="2" r="4" fill="#FFFFFF" stroke="#2B0D0F" stroke-width="1.3"/>
+              <circle cx="15" cy="1.5" r="4" fill="#FFFFFF" stroke="#2B0D0F" stroke-width="1.3"/>
+              <circle cx="11.5" cy="4" r="3.6" fill="#FFFFFF" stroke="#2B0D0F" stroke-width="1.3"/>
+            </g>
+          </svg>
+        </div>
+        <span class="font-slab text-lg sm:text-xl text-[#B3191F] leading-none tracking-tight">
+          Juragan <span class="text-[#2B0D0F]">Dimsum</span>
+        </span>
+      </a>
+
+      <!-- Center Nav Links -->
+      <nav class="hidden md:flex items-center gap-7 font-diner font-bold uppercase tracking-wider text-sm text-[#2B0D0F]">
+        <a href="#menu-grid-section" class="hover:text-[#B3191F] transition-colors">Menu</a>
+        <a href="#cara-pesan" class="hover:text-[#B3191F] transition-colors">Cara Pesan</a>
+        <a href="#cart-trigger-section" class="hover:text-[#B3191F] transition-colors">Form Order</a>
+      </nav>
+
+      <!-- Right: Live Cart Button -->
+      <button onclick="openCartOverlay()" class="retro-btn bg-[#B3191F] text-[#FDF0B8] px-4 py-1.5 rounded-full flex items-center gap-2 font-diner uppercase text-sm font-bold tracking-wide">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
+        </svg>
+        <span>Keranjang</span>
+        <span id="nav-cart-badge" class="bg-[#FDF0B8] text-[#2B0D0F] text-xs font-extrabold px-2 py-0.5 rounded-full border-2 border-[#2B0D0F]">0</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="flex w-full">
+    <!-- Left Vertical Checkerboard Accent -->
+    <div class="hidden lg:block checker-side shrink-0 border-r-[3px] border-[#2B0D0F]"></div>
+
+    <main class="flex-1 min-w-0">
+
+      <!-- ===================================== -->
+      <!-- 1. COVER SLIDE (#cover-slide)         -->
+      <!--    Physics Dimsum + Staggered Dishes  -->
+      <!-- ===================================== -->
+      <section id="cover-slide" class="relative overflow-hidden min-h-[calc(100vh-88px)] flex items-center bg-[#B3191F] text-[#FDF0B8] border-b-[4px] border-[#2B0D0F] py-12 px-4 sm:px-8 md:px-12">
+        <!-- Subtle radial diner sunburst backdrop -->
+        <div class="absolute inset-0 pointer-events-none opacity-15" style="background: repeating-conic-gradient(from 0deg, #7A1015 0deg 10deg, transparent 10deg 20deg);"></div>
+
+        <!-- Physics Dimsum Icons Layer (STRICTLY z-index: 0, inside #cover-slide) -->
+        <div id="physics-layer" aria-hidden="true"></div>
+
+        <!-- Foreground 2-Column Content (z-index: 2) -->
+        <div class="relative z-10 max-w-6xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-6 items-center">
+          <!-- LEFT COLUMN: Stacked Retro Headline -->
+          <div class="lg:col-span-6 text-center lg:text-left">
+            <div class="inline-block bg-[#FDF0B8] text-[#7A1015] border-[2.5px] border-[#2B0D0F] shadow-[3px_3px_0_#2B0D0F] rounded-full px-4 py-1 font-diner uppercase text-xs sm:text-sm font-bold tracking-widest mb-5">
+              ★ Est. Freshly Steamed Daily ★
+            </div>
+
+            <h1 class="font-slab uppercase text-[#FDF0B8] retro-headline-shadow leading-[0.94] tracking-tight text-[clamp(3.2rem,9vw,6.2rem)]">
+              JURAGAN<br/>
+              <span class="text-[#F9B824]">DIMSUM</span>
+            </h1>
+
+            <p class="font-script text-2xl sm:text-3xl text-[#FDF0B8] mt-4 drop-shadow-[2px_2px_0_#2B0D0F]">
+              Hangat, pedas nagih, keju lumer banget!
+            </p>
+
+            <p class="font-diner uppercase tracking-wide text-sm sm:text-base text-[#FDF0B8]/90 mt-3 max-w-md mx-auto lg:mx-0">
+              Pesan praktis langsung ke WhatsApp. Tanpa ribet, harga jujur dalam JOD!
+            </p>
+
+            <div class="mt-8 flex flex-wrap items-center justify-center lg:justify-start gap-4">
+              <a href="#menu-slide" class="retro-btn bg-[#FDF0B8] text-[#B3191F] hover:bg-[#F9B824] hover:text-[#2B0D0F] font-slab uppercase text-base sm:text-lg px-7 py-3.5 rounded-2xl inline-flex items-center gap-2">
+                <span>LIHAT MENU</span>
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3"/></svg>
+              </a>
+              <button onclick="openCartOverlay()" class="retro-btn bg-[#7A1015] text-[#FDF0B8] font-diner uppercase font-bold text-base px-6 py-3.5 rounded-2xl">
+                Buka Nota Keranjang
+              </button>
+            </div>
+          </div>
+
+          <!-- RIGHT COLUMN: 4 Staggered Circular Dish Cascade (No rectangular white box!) -->
+          <div class="lg:col-span-6 relative h-[390px] sm:h-[470px] md:h-[520px] max-w-[500px] w-full mx-auto">
+            <!-- #1 Top-Right -->
+            <div class="cascade-dish absolute top-0 right-1 sm:right-2 w-40 h-40 sm:w-48 sm:h-48 md:w-52 md:h-52">
+              <img src="https://images.unsplash.com/photo-1496116218417-1a781b1c416c?auto=format&fit=crop&w=420&q=80"
+                   alt="Dimsum Chili Oil"
+                   onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                   class="w-full h-full object-cover rounded-full border-[4px] border-[#FDF0B8]" />
+              <div class="hidden w-full h-full rounded-full border-[4px] border-[#FDF0B8] bg-[#7A1015] items-center justify-center p-2" data-fallback="chili"></div>
+              <span class="absolute -bottom-1 -right-1 w-9 h-9 rounded-full bg-[#F9B824] text-[#2B0D0F] border-[2.5px] border-[#2B0D0F] font-slab text-sm flex items-center justify-center shadow-[2px_2px_0_#2B0D0F]">1.</span>
+            </div>
+
+            <!-- #2 Mid-Left -->
+            <div class="cascade-dish absolute top-[22%] left-1 sm:left-2 w-36 h-36 sm:w-44 sm:h-44 md:w-48 md:h-48">
+              <img src="https://images.unsplash.com/photo-1563245372-f21724e3856d?auto=format&fit=crop&w=420&q=80"
+                   alt="Dimsum Kukus Mentai"
+                   onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                   class="w-full h-full object-cover rounded-full border-[4px] border-[#FDF0B8]" />
+              <div class="hidden w-full h-full rounded-full border-[4px] border-[#FDF0B8] bg-[#7A1015] items-center justify-center p-2" data-fallback="mentai"></div>
+              <span class="absolute -bottom-1 -left-1 w-9 h-9 rounded-full bg-[#F9B824] text-[#2B0D0F] border-[2.5px] border-[#2B0D0F] font-slab text-sm flex items-center justify-center shadow-[2px_2px_0_#2B0D0F]">2.</span>
+            </div>
+
+            <!-- #3 Mid-Right -->
+            <div class="cascade-dish absolute top-[45%] right-3 sm:right-6 w-36 h-36 sm:w-44 sm:h-44 md:w-48 md:h-48">
+              <img src="https://images.unsplash.com/photo-1541696432-82c6da8ce7bf?auto=format&fit=crop&w=420&q=80"
+                   alt="Dimsum Keju & Mentai"
+                   onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                   class="w-full h-full object-cover rounded-full border-[4px] border-[#FDF0B8]" />
+              <div class="hidden w-full h-full rounded-full border-[4px] border-[#FDF0B8] bg-[#7A1015] items-center justify-center p-2" data-fallback="chili"></div>
+              <span class="absolute -bottom-1 -right-1 w-9 h-9 rounded-full bg-[#F9B824] text-[#2B0D0F] border-[2.5px] border-[#2B0D0F] font-slab text-sm flex items-center justify-center shadow-[2px_2px_0_#2B0D0F]">3.</span>
+            </div>
+
+            <!-- #4 Bottom-Left -->
+            <div class="cascade-dish absolute bottom-0 left-3 sm:left-6 w-36 h-36 sm:w-44 sm:h-44 md:w-48 md:h-48">
+              <img src="https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?auto=format&fit=crop&w=420&q=80"
+                   alt="Keju Goreng Lumer"
+                   onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                   class="w-full h-full object-cover rounded-full border-[4px] border-[#FDF0B8]" />
+              <div class="hidden w-full h-full rounded-full border-[4px] border-[#FDF0B8] bg-[#7A1015] items-center justify-center p-2" data-fallback="keju"></div>
+              <span class="absolute -bottom-1 -left-1 w-9 h-9 rounded-full bg-[#F9B824] text-[#2B0D0F] border-[2.5px] border-[#2B0D0F] font-slab text-sm flex items-center justify-center shadow-[2px_2px_0_#2B0D0F]">4.</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================== -->
+      <!-- 2. ROTATING MENU CAROUSEL (#menu-slide)-->
+      <!-- ===================================== -->
+      <section id="menu-slide" class="relative overflow-hidden min-h-[520px] sm:min-h-[580px] flex flex-col justify-between bg-[#7A1015] text-[#FDF0B8] border-b-[4px] border-[#2B0D0F]">
+        <!-- Giant Background Text -->
+        <div class="absolute inset-0 flex items-center justify-center pointer-events-none select-none z-0 px-2 overflow-hidden">
+          <h2 id="carousel-bg-title" class="font-slab uppercase text-center leading-none text-[16vw] sm:text-[12vw] opacity-20 transition-colors duration-700 whitespace-nowrap">
+            MENU SPESIAL
+          </h2>
+        </div>
+
+        <div class="relative z-30 pt-6 px-4 text-center">
+          <span class="font-script text-xl sm:text-2xl text-[#FDF0B8] drop-shadow-[1px_1px_0_#2B0D0F]" id="carousel-subtitle">
+            Geser untuk melihat favorit pelanggan
+          </span>
+        </div>
+
+        <!-- Circular Plates Stage -->
+        <div id="carousel-stage" class="relative z-20 w-full flex-1 flex items-center justify-center my-4 min-h-[260px] sm:min-h-[320px] md:min-h-[360px] touch-pan-y cursor-grab active:cursor-grabbing"></div>
+
+        <!-- Arrows -->
+        <button id="hero-prev" aria-label="Menu sebelumnya" class="retro-btn absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 z-30 w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#FDF0B8] text-[#2B0D0F] flex items-center justify-center">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+        </button>
+        <button id="hero-next" aria-label="Menu berikutnya" class="retro-btn absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 z-30 w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#FDF0B8] text-[#2B0D0F] flex items-center justify-center">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+        </button>
+
+        <!-- Caption Box -->
+        <div class="relative z-30 pb-8 px-4 flex flex-col items-center">
+          <div class="bg-[#FDF0B8] text-[#2B0D0F] border-[3px] border-[#2B0D0F] shadow-[5px_5px_0_#2B0D0F] rounded-2xl px-5 py-3 max-w-md w-full flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div class="text-center sm:text-left">
+              <span id="hero-caption-badge" class="inline-block bg-[#B3191F] text-[#FDF0B8] font-diner text-[10px] font-bold uppercase px-2 py-0.5 rounded border border-[#2B0D0F]">BEST SELLER</span>
+              <h3 id="hero-caption-title" class="font-slab text-xl leading-tight mt-0.5">Dimsum Chili Oil</h3>
+              <p id="hero-caption-price" class="font-mono-receipt text-sm font-bold text-[#7A1015]">Mulai 1.25 JOD</p>
+            </div>
+            <button id="hero-order-btn" class="retro-btn bg-[#B3191F] text-[#FDF0B8] font-diner uppercase font-bold text-sm px-4 py-2 rounded-xl shrink-0">
+              Pilih Menu ↓
+            </button>
+          </div>
+          <div id="hero-dots" class="flex items-center gap-2 mt-4"></div>
+        </div>
+      </section>
+
+      <!-- Scrolling Marquee Ticker -->
+      <div class="bg-[#2B0D0F] text-[#FDF0B8] border-b-[3px] border-[#2B0D0F] py-3 overflow-hidden select-none">
+        <div class="marquee-track font-slab text-lg sm:text-xl tracking-wider uppercase">
+          <span class="mx-5">DIMSUM FRESH</span><span class="text-[#F9B824]">★</span>
+          <span class="mx-5">CHILI OIL PEDAS</span><span class="text-[#F9B824]">★</span>
+          <span class="mx-5">KEJU GORENG LUMER</span><span class="text-[#F9B824]">★</span>
+          <span class="mx-5">ORDER VIA WHATSAPP</span><span class="text-[#F9B824]">★</span>
+          <span class="mx-5">DIMSUM FRESH</span><span class="text-[#F9B824]">★</span>
+          <span class="mx-5">CHILI OIL PEDAS</span><span class="text-[#F9B824]">★</span>
+          <span class="mx-5">KEJU GORENG LUMER</span><span class="text-[#F9B824]">★</span>
+          <span class="mx-5">ORDER VIA WHATSAPP</span><span class="text-[#F9B824]">★</span>
+        </div>
+      </div>
+
+      <!-- ===================================== -->
+      <!-- 3. FULL MENU GRID & FILTERS           -->
+      <!-- ===================================== -->
+      <section id="menu-grid-section" class="py-14 sm:py-20 px-4 sm:px-8 max-w-6xl mx-auto">
+        <div class="text-center mb-10">
+          <span class="font-script text-2xl sm:text-3xl text-[#B3191F]">Made Fresh Daily</span>
+          <h2 class="font-slab text-4xl sm:text-5xl uppercase text-[#2B0D0F] leading-tight mt-1">
+            Daftar Menu <span class="text-[#B3191F]">Lengkap</span>
+          </h2>
+          <p class="font-diner uppercase tracking-wide text-sm text-[#2B0D0F]/80 mt-2">
+            Klik <strong>+ Tambah</strong> lalu tekan tombol keranjang besar di bawah untuk melihat nota pesananmu
+          </p>
+        </div>
+
+        <!-- Category Filter Pills -->
+        <div id="filter-pills" class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 mb-10"></div>
+
+        <!-- Menu Cards -->
+        <div id="menu-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+        <!-- PROMINENT LARGE CART BUTTON AT BOTTOM OF MENU -->
+        <div id="cart-trigger-section" class="mt-14 flex flex-col items-center">
+          <button onclick="openCartOverlay()"
+            class="retro-btn w-full max-w-xl bg-[#B3191F] hover:bg-[#7A1015] text-[#FDF0B8] rounded-3xl px-6 sm:px-8 py-5 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3.5 text-left">
+              <div class="w-12 h-12 rounded-2xl bg-[#FDF0B8] text-[#B3191F] border-[2.5px] border-[#2B0D0F] flex items-center justify-center shrink-0">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                </svg>
+              </div>
+              <div>
+                <span class="block font-slab text-xl sm:text-2xl leading-none uppercase">LIHAT KERANJANG</span>
+                <span class="block font-diner text-xs sm:text-sm uppercase tracking-wider text-[#FDF0B8]/90 mt-1">
+                  Buka Nota Pesanan &amp; Kirim ke WhatsApp
+                </span>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <span id="big-btn-count" class="inline-block bg-[#F9B824] text-[#2B0D0F] font-slab text-base sm:text-lg px-3 py-0.5 rounded-full border-2 border-[#2B0D0F]">0 Item</span>
+              <span id="big-btn-total" class="block font-mono-receipt font-bold text-sm mt-1">0.00 JOD</span>
+            </div>
+          </button>
+        </div>
+      </section>
+
+      <div class="checker-strip border-y-[3px] border-[#2B0D0F]"></div>
+
+      <!-- ===================================== -->
+      <!-- 4. 3-STEP CARA PESAN                  -->
+      <!-- ===================================== -->
+      <section id="cara-pesan" class="bg-[#7A1015] text-[#FDF0B8] py-14 sm:py-16 px-4 sm:px-8 border-b-[3px] border-[#2B0D0F]">
+        <div class="max-w-5xl mx-auto">
+          <div class="text-center mb-10">
+            <span class="font-script text-2xl text-[#F9B824]">Super Gampang</span>
+            <h2 class="font-slab text-3xl sm:text-5xl uppercase mt-1">Cara Pesan</h2>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="retro-card rounded-2xl p-6 text-center text-[#2B0D0F]">
+              <div class="w-14 h-14 mx-auto mb-3 rounded-full bg-[#B3191F] text-[#FDF0B8] border-[3px] border-[#2B0D0F] font-slab text-2xl flex items-center justify-center shadow-[3px_3px_0_#2B0D0F]">1</div>
+              <h3 class="font-slab text-xl uppercase mb-1">Pilih Menu</h3>
+              <p class="font-diner text-sm text-[#2B0D0F]/80">Tambahkan menu dimsum &amp; keju goreng favoritmu ke keranjang.</p>
+            </div>
+
+            <div class="retro-card rounded-2xl p-6 text-center text-[#2B0D0F]">
+              <div class="w-14 h-14 mx-auto mb-3 rounded-full bg-[#F9B824] text-[#2B0D0F] border-[3px] border-[#2B0D0F] font-slab text-2xl flex items-center justify-center shadow-[3px_3px_0_#2B0D0F]">2</div>
+              <h3 class="font-slab text-xl uppercase mb-1">Cek Nota di Keranjang</h3>
+              <p class="font-diner text-sm text-[#2B0D0F]/80">Buka nota kertas, atur jumlah (+/-), lalu pilih Cash atau Transfer.</p>
+            </div>
+
+            <div class="retro-card rounded-2xl p-6 text-center text-[#2B0D0F]">
+              <div class="w-14 h-14 mx-auto mb-3 rounded-full bg-[#25D366] text-[#2B0D0F] border-[3px] border-[#2B0D0F] font-slab text-2xl flex items-center justify-center shadow-[3px_3px_0_#2B0D0F]">3</div>
+              <h3 class="font-slab text-xl uppercase mb-1">Kirim ke WhatsApp</h3>
+              <p class="font-diner text-sm text-[#2B0D0F]/80">Tekan pesan sekarang—format nota rapi otomatis terbuka di WhatsApp.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Footer -->
+      <footer class="bg-[#2B0D0F] text-[#FDF0B8] py-8 px-4 text-center">
+        <p class="font-script text-3xl text-[#F9B824]">Juragan Dimsum</p>
+        <p class="font-diner uppercase tracking-widest text-xs text-[#FDF0B8]/75 mt-1">Dimsum Fresh • Chili Oil Pedas • Keju Lumer</p>
+      </footer>
+    </main>
+
+    <!-- Right Vertical Checkerboard Accent -->
+    <div class="hidden lg:block checker-side shrink-0 border-l-[3px] border-[#2B0D0F]"></div>
+  </div>
+
+  <!-- Bottom Checkerboard Border -->
+  <div class="checker-strip border-t-[3px] border-[#2B0D0F]"></div>
+
+  <!-- ===================================== -->
+  <!-- 5. SLIDE-UP PAPER RECEIPT OVERLAY     -->
+  <!-- ===================================== -->
+  <div id="cart-overlay" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-[#2B0D0F]/75 backdrop-blur-sm p-3 sm:p-6 overflow-y-auto">
+    <div id="cart-sheet" class="w-full max-w-5xl my-auto relative">
+      <!-- Close Button -->
+      <button onclick="closeCartOverlay()" aria-label="Tutup keranjang"
+        class="retro-btn fixed sm:absolute top-4 right-4 sm:-top-5 sm:-right-4 z-50 w-10 h-10 rounded-full bg-[#FDF0B8] text-[#B3191F] font-slab text-lg flex items-center justify-center">
+        ✕
+      </button>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start pt-6 pb-8">
+        <!-- LEFT COLUMN: VINTAGE PAPER RECEIPT -->
+        <div class="lg:col-span-7 paper-receipt px-5 sm:px-8 py-7 text-[#2B0D0F]">
+          <div class="text-center border-b-2 border-dashed border-[#2B0D0F]/50 pb-4 mb-4">
+            <h2 class="font-script text-4xl sm:text-5xl text-[#B3191F] leading-none">Juragan Dimsum</h2>
+            <p class="font-slab text-sm sm:text-base uppercase tracking-widest mt-1 text-[#2B0D0F]">NOTA PESANAN</p>
+            <p class="font-mono-receipt text-[11px] text-[#2B0D0F]/70 mt-1" id="receipt-date"></p>
+          </div>
+
+          <!-- Editable Receipt Items -->
+          <div id="receipt-items-list" class="space-y-3 min-h-[140px]"></div>
+
+          <!-- Receipt Totals -->
+          <div class="border-t-2 border-dashed border-[#2B0D0F]/60 mt-5 pt-4 font-mono-receipt">
+            <div class="flex items-baseline text-lg sm:text-xl font-bold text-[#B3191F]">
+              <span>TOTAL</span>
+              <span class="receipt-dots"></span>
+              <span id="receipt-total-display">0.00 JOD</span>
+            </div>
+            <p id="receipt-chili-note" class="hidden mt-3 text-xs font-bold bg-[#FDF0B8] border-2 border-[#2B0D0F] rounded-lg px-3 py-2 text-[#7A1015]">
+              * Harga Chili Oil 0,5 L dikonfirmasi via WhatsApp
+            </p>
+          </div>
+          <div class="text-center mt-5 pt-3 border-t border-dotted border-[#2B0D0F]/40">
+            <p class="font-script text-xl text-[#7A1015]">Terima kasih sudah jajan!</p>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN: CUSTOMER ORDER FORM -->
+        <div class="lg:col-span-5 retro-card bg-[#FDF0B8] rounded-2xl p-5 sm:p-6">
+          <h3 class="font-slab text-2xl uppercase text-[#B3191F] border-b-[3px] border-[#2B0D0F] pb-2 mb-4">
+            Data Pembeli
+          </h3>
+          <form id="order-form" class="space-y-4">
+            <div>
+              <label for="buyer-name" class="block font-diner font-bold uppercase text-sm mb-1">Nama Lengkap *</label>
+              <input id="buyer-name" type="text" required placeholder="Masukkan namamu..."
+                class="w-full rounded-xl border-[2.5px] border-[#2B0D0F] bg-[#FFF8E1] px-3.5 py-2.5 font-mono-receipt text-sm focus:outline-none focus:ring-2 focus:ring-[#B3191F]" />
+            </div>
+
+            <!-- Payment Radio Pill Buttons -->
+            <div>
+              <span class="block font-diner font-bold uppercase text-sm mb-1.5">Jenis Pembayaran *</span>
+              <div class="grid grid-cols-2 gap-3">
+                <label class="cursor-pointer">
+                  <input type="radio" name="payment-method" value="Cash" checked class="peer sr-only" />
+                  <div class="retro-btn peer-checked:bg-[#B3191F] peer-checked:text-[#FDF0B8] bg-[#FFF8E1] text-[#2B0D0F] rounded-xl py-2.5 text-center font-diner font-bold uppercase text-sm">
+                    Cash
+                  </div>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="payment-method" value="Transfer" class="peer sr-only" />
+                  <div class="retro-btn peer-checked:bg-[#B3191F] peer-checked:text-[#FDF0B8] bg-[#FFF8E1] text-[#2B0D0F] rounded-xl py-2.5 text-center font-diner font-bold uppercase text-sm">
+                    Transfer
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <div>
+              <label for="buyer-notes" class="block font-diner font-bold uppercase text-sm mb-1">Catatan Tambahan</label>
+              <textarea id="buyer-notes" rows="3" placeholder="Level pedas, jam ambil, atau alamat antar..."
+                class="w-full rounded-xl border-[2.5px] border-[#2B0D0F] bg-[#FFF8E1] px-3.5 py-2.5 font-mono-receipt text-sm focus:outline-none focus:ring-2 focus:ring-[#B3191F]"></textarea>
+            </div>
+
+            <p id="form-error" class="hidden text-xs font-bold text-[#B3191F] bg-[#FFF8E1] border-2 border-[#B3191F] rounded-lg px-3 py-2">
+              Keranjang masih kosong! Pilih minimal 1 menu dulu ya.
+            </p>
+
+            <button type="submit"
+              class="retro-btn w-full bg-[#25D366] hover:bg-[#1ebe5d] text-[#2B0D0F] font-slab uppercase text-base py-3.5 rounded-2xl flex items-center justify-center gap-2">
+              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M20.52 3.48A11.86 11.86 0 0012.06 0C5.46 0 .09 5.37.09 11.97c0 2.11.55 4.17 1.6 5.98L0 24l6.23-1.63a11.9 11.9 0 005.83 1.49h.01c6.6 0 11.97-5.37 11.97-11.97 0-3.2-1.25-6.21-3.52-8.41zM12.07 21.84h-.01a9.86 9.86 0 01-5.02-1.38l-.36-.21-3.7.97.99-3.6-.23-.37a9.85 9.85 0 01-1.51-5.28c0-5.45 4.43-9.88 9.88-9.88 2.64 0 5.12 1.03 6.98 2.89a9.82 9.82 0 012.9 6.99c0 5.45-4.44 9.87-9.92 9.87z"/></svg>
+              <span>PESAN SEKARANG VIA WHATSAPP</span>
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed top-20 right-4 z-[60] translate-x-[130%] opacity-0 transition-all duration-300 retro-btn bg-[#2B0D0F] text-[#FDF0B8] px-4 py-2 rounded-xl font-diner uppercase text-sm font-bold">
+    Ditambahkan!
+  </div>
+
+  <script>
+    // ======= PENGATURAN TOKO (UBAH DI SINI) =======
+    const NOMOR_WA = "962785370849"; // Gunakan format 628... tanpa spasi atau tanda +
+
+    // Styled inline SVG dish illustrations (used in Carousel, Menu cards & img fallbacks)
+    const DISH_SVGS = {
+      chili: `
+        <svg viewBox="0 0 220 220" class="w-full h-full drop-shadow-[0_14px_18px_rgba(43,13,15,0.42)]">
+          <circle cx="110" cy="110" r="102" fill="#FFF8E1" stroke="#2B0D0F" stroke-width="5"/>
+          <circle cx="110" cy="110" r="84" fill="#FDF0B8" stroke="#B3191F" stroke-width="3" stroke-dasharray="6 4"/>
+          <ellipse cx="78" cy="86" rx="26" ry="20" fill="#F4D7A1" stroke="#2B0D0F" stroke-width="3"/>
+          <ellipse cx="144" cy="88" rx="26" ry="20" fill="#F4D7A1" stroke="#2B0D0F" stroke-width="3"/>
+          <ellipse cx="110" cy="138" rx="28" ry="21" fill="#F4D7A1" stroke="#2B0D0F" stroke-width="3"/>
+          <circle cx="110" cy="102" r="18" fill="#B3191F" stroke="#2B0D0F" stroke-width="3"/>
+          <circle cx="105" cy="98" r="3" fill="#FDF0B8"/>
+          <circle cx="116" cy="106" r="2.5" fill="#FDF0B8"/>
+        </svg>`,
+      mentai: `
+        <svg viewBox="0 0 220 220" class="w-full h-full drop-shadow-[0_14px_18px_rgba(43,13,15,0.42)]">
+          <circle cx="110" cy="110" r="102" fill="#FFF8E1" stroke="#2B0D0F" stroke-width="5"/>
+          <circle cx="110" cy="110" r="84" fill="#FBE8D0" stroke="#7A1015" stroke-width="3"/>
+          <ellipse cx="78" cy="90" rx="26" ry="19" fill="#F2C27B" stroke="#2B0D0F" stroke-width="3"/>
+          <ellipse cx="78" cy="85" rx="18" ry="9" fill="#FF8C42" stroke="#2B0D0F" stroke-width="2"/>
+          <ellipse cx="142" cy="90" rx="26" ry="19" fill="#F2C27B" stroke="#2B0D0F" stroke-width="3"/>
+          <ellipse cx="142" cy="85" rx="18" ry="9" fill="#FF8C42" stroke="#2B0D0F" stroke-width="2"/>
+          <ellipse cx="110" cy="140" rx="29" ry="21" fill="#F5D37A" stroke="#2B0D0F" stroke-width="3"/>
+          <ellipse cx="110" cy="134" rx="20" ry="10" fill="#F9B824" stroke="#2B0D0F" stroke-width="2"/>
+        </svg>`,
+      keju: `
+        <svg viewBox="0 0 220 220" class="w-full h-full drop-shadow-[0_14px_18px_rgba(43,13,15,0.42)]">
+          <circle cx="110" cy="110" r="102" fill="#FFF8E1" stroke="#2B0D0F" stroke-width="5"/>
+          <circle cx="110" cy="110" r="84" fill="#FFF3B0" stroke="#B3191F" stroke-width="3" stroke-dasharray="8 4"/>
+          <g transform="translate(110,90) rotate(-7)">
+            <rect x="-44" y="-19" width="88" height="38" rx="16" fill="#E09F3E" stroke="#2B0D0F" stroke-width="4"/>
+            <rect x="-10" y="-19" width="20" height="38" fill="#F9B824" stroke="#2B0D0F" stroke-width="2.5"/>
+          </g>
+          <g transform="translate(110,140) rotate(6)">
+            <rect x="-40" y="-17" width="80" height="34" rx="14" fill="#E09F3E" stroke="#2B0D0F" stroke-width="4"/>
+            <rect x="-9" y="-17" width="18" height="34" fill="#F9B824" stroke="#2B0D0F" stroke-width="2.5"/>
+          </g>
+        </svg>`,
+      bottle: `
+        <svg viewBox="0 0 220 220" class="w-full h-full drop-shadow-[0_14px_18px_rgba(43,13,15,0.42)]">
+          <circle cx="110" cy="110" r="102" fill="#FFF8E1" stroke="#2B0D0F" stroke-width="5"/>
+          <circle cx="110" cy="110" r="84" fill="#FDF0B8" stroke="#7A1015" stroke-width="3"/>
+          <rect x="76" y="64" width="68" height="98" rx="16" fill="#B3191F" stroke="#2B0D0F" stroke-width="4"/>
+          <rect x="85" y="48" width="50" height="18" rx="5" fill="#2B0D0F"/>
+          <rect x="80" y="94" width="60" height="40" rx="5" fill="#FFF8E1" stroke="#2B0D0F" stroke-width="2.5"/>
+          <text x="110" y="112" text-anchor="middle" font-family="Oswald, sans-serif" font-weight="700" font-size="12" fill="#B3191F">CHILI OIL</text>
+          <text x="110" y="126" text-anchor="middle" font-family="Courier Prime, monospace" font-weight="700" font-size="10" fill="#2B0D0F">500 ML</text>
+        </svg>`
+    };
+
+    // Populate fallback SVGs for cover dish photos
+    document.querySelectorAll("[data-fallback]").forEach((el) => {
+      const key = el.dataset.fallback;
+      el.innerHTML = DISH_SVGS[key] || DISH_SVGS.chili;
+    });
+
+    // ======= 1. PHYSICS ENGINE FOR COVER SLIDE DIMSUM ICONS =======
+    const ICON_SVGS = [
+      // Dumpling
+      `<svg viewBox="0 0 60 60" width="52" height="52"><path d="M10,36 Q10,14 30,14 Q50,14 50,36 Q50,46 30,46 Q10,46 10,36 Z" fill="#FDF0B8" stroke="#2B0D0F" stroke-width="2.5"/><path d="M22,18 Q25,24 22,28 M30,15 L30,27 M38,18 Q35,24 38,28" stroke="#2B0D0F" stroke-width="2" fill="none"/></svg>`,
+      // Bao bun
+      `<svg viewBox="0 0 60 60" width="48" height="48"><circle cx="30" cy="34" r="19" fill="#FFF8E1" stroke="#2B0D0F" stroke-width="2.5"/><path d="M24,16 Q30,10 36,16" stroke="#2B0D0F" stroke-width="2.5" fill="#FFF8E1"/></svg>`,
+      // Bamboo steamer
+      `<svg viewBox="0 0 60 60" width="54" height="54"><ellipse cx="30" cy="22" rx="22" ry="9" fill="#F9B824" stroke="#2B0D0F" stroke-width="2.5"/><rect x="8" y="22" width="44" height="22" rx="4" fill="#E09F3E" stroke="#2B0D0F" stroke-width="2.5"/><line x1="8" y1="33" x2="52" y2="33" stroke="#2B0D0F" stroke-width="2"/></svg>`,
+      // Chili oil bottle
+      `<svg viewBox="0 0 60 60" width="46" height="46"><rect x="20" y="18" width="20" height="32" rx="6" fill="#FDF0B8" stroke="#2B0D0F" stroke-width="2.5"/><rect x="23" y="10" width="14" height="9" rx="2" fill="#2B0D0F"/><rect x="22" y="28" width="16" height="14" fill="#7A1015"/></svg>`,
+      // Cheese ball
+      `<svg viewBox="0 0 60 60" width="44" height="44"><circle cx="30" cy="30" r="16" fill="#F9B824" stroke="#2B0D0F" stroke-width="2.5"/><circle cx="25" cy="25" r="3" fill="#FDF0B8"/></svg>`,
+      // Chopsticks
+      `<svg viewBox="0 0 60 60" width="52" height="52"><rect x="10" y="22" width="42" height="5" rx="2" fill="#FDF0B8" stroke="#2B0D0F" stroke-width="2" transform="rotate(-22 30 30)"/><rect x="10" y="34" width="42" height="5" rx="2" fill="#F9B824" stroke="#2B0D0F" stroke-width="2" transform="rotate(-12 30 30)"/></svg>`
+    ];
+
+    function initCoverPhysics() {
+      const container = document.getElementById("cover-slide");
+      const layer = document.getElementById("physics-layer");
+      const count = 16;
+      const bodies = [];
+      let bounds = container.getBoundingClientRect();
+
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement("div");
+        el.className = "phys-icon";
+        el.innerHTML = ICON_SVGS[i % ICON_SVGS.length];
+        const size = 44 + Math.random() * 20;
+        el.style.width = `${size}px`;
+        el.style.height = `${size}px`;
+        layer.appendChild(el);
+
+        bodies.push({
+          el,
+          size,
+          x: Math.random() * Math.max(200, bounds.width - size),
+          y: -80 - Math.random() * 340,
+          vx: (Math.random() - 0.5) * 1.6,
+          vy: 0,
+          rot: Math.random() * 360,
+          vrot: (Math.random() - 0.5) * 2.5,
+          restitution: 0.42 + Math.random() * 0.18
+        });
+      }
+
+      // Scroll-reactive impulse
+      let lastScrollY = window.scrollY;
+      window.addEventListener("scroll", () => {
+        const dy = window.scrollY - lastScrollY;
+        lastScrollY = window.scrollY;
+        if (Math.abs(dy) < 1) return;
+        const clamped = Math.max(-45, Math.min(45, dy));
+        bodies.forEach((b) => {
+          // Scroll down -> nudge downward; scroll up -> hop upward!
+          b.vy += clamped > 0 ? clamped * 0.18 : clamped * 0.36;
+          b.vx += (Math.random() - 0.5) * 0.8;
+          b.vrot += (Math.random() - 0.5) * 1.2;
+        });
+      }, { passive: true });
+
+      window.addEventListener("resize", () => {
+        bounds = container.getBoundingClientRect();
+      });
+
+      const gravity = 0.48;
+      function tick() {
+        const w = bounds.width;
+        const h = bounds.height;
+
+        for (const b of bodies) {
+          b.vy += gravity;
+          b.x += b.vx;
+          b.y += b.vy;
+          b.rot += b.vrot;
+
+          // Side walls
+          if (b.x < 0) {
+            b.x = 0;
+            b.vx = Math.abs(b.vx) * 0.65;
+          } else if (b.x > w - b.size) {
+            b.x = w - b.size;
+            b.vx = -Math.abs(b.vx) * 0.65;
+          }
+
+          // Floor bounce
+          if (b.y > h - b.size - 4) {
+            b.y = h - b.size - 4;
+            b.vy = -b.vy * b.restitution;
+            b.vx *= 0.94;
+            b.vrot *= 0.9;
+            if (Math.abs(b.vy) < 0.7) b.vy = 0;
+          }
+
+          b.el.style.transform = `translate3d(${b.x}px, ${b.y}px, 0) rotate(${b.rot}deg)`;
+        }
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    }
+
+    // ======= 2. ROTATING MENU CAROUSEL =======
+    const HERO_SLIDES = [
+      {
+        title: "Dimsum Chili Oil",
+        badge: "BEST SELLER",
+        priceText: "Mulai 1.25 JOD",
+        bg: "#7A1015",
+        text: "#FDF0B8",
+        svg: DISH_SVGS.chili,
+        filterTarget: "Isi 7"
+      },
+      {
+        title: "Dimsum Keju & Mentai",
+        badge: "HOT!",
+        priceText: "Mulai 1.50 JOD",
+        bg: "#B3191F",
+        text: "#FDF0B8",
+        svg: DISH_SVGS.mentai,
+        filterTarget: "Isi 20"
+      },
+      {
+        title: "Keju Goreng Lumer",
+        badge: "FAVORIT",
+        priceText: "1.75 JOD",
+        bg: "#FDF0B8",
+        text: "#B3191F",
+        svg: DISH_SVGS.keju,
+        filterTarget: "Keju Goreng"
+      }
+    ];
+
+    let currentSlide = 0;
+    function initCarousel() {
+      const stage = document.getElementById("carousel-stage");
+      const dots = document.getElementById("hero-dots");
+
+      stage.innerHTML = HERO_SLIDES.map((s, idx) => `
+        <div class="hero-plate w-[210px] h-[210px] sm:w-[270px] sm:h-[270px] md:w-[320px] md:h-[320px]" data-index="${idx}">
+          ${s.svg}
+        </div>
+      `).join("");
+
+      dots.innerHTML = HERO_SLIDES.map((_, idx) => `
+        <button onclick="goToSlide(${idx})" class="h-3 rounded-full border-2 border-[#2B0D0F] transition-all duration-300 ${idx === 0 ? 'w-8 bg-[#F9B824]' : 'w-3 bg-[#FDF0B8]/50'}" aria-label="Slide ${idx + 1}"></button>
+      `).join("");
+
+      document.getElementById("hero-prev").addEventListener("click", () => goToSlide(currentSlide - 1));
+      document.getElementById("hero-next").addEventListener("click", () => goToSlide(currentSlide + 1));
+      document.getElementById("hero-order-btn").addEventListener("click", () => {
+        setFilter(HERO_SLIDES[currentSlide].filterTarget);
+        document.getElementById("menu-grid-section").scrollIntoView({ behavior: "smooth" });
+      });
+
+      let startX = 0;
+      stage.addEventListener("touchstart", (e) => { startX = e.changedTouches[0].screenX; }, { passive: true });
+      stage.addEventListener("touchend", (e) => {
+        const diff = startX - e.changedTouches[0].screenX;
+        if (Math.abs(diff) > 40) goToSlide(currentSlide + (diff > 0 ? 1 : -1));
+      }, { passive: true });
+
+      updateCarouselUI();
+    }
+
+    function goToSlide(index) {
+      const total = HERO_SLIDES.length;
+      currentSlide = (index + total) % total;
+      updateCarouselUI();
+    }
+
+    function updateCarouselUI() {
+      const total = HERO_SLIDES.length;
+      const slide = HERO_SLIDES[currentSlide];
+
+      const sec = document.getElementById("menu-slide");
+      sec.style.backgroundColor = slide.bg;
+      sec.style.color = slide.text;
+      document.getElementById("carousel-bg-title").style.color = slide.text;
+      document.getElementById("carousel-subtitle").style.color = slide.text;
+
+      document.getElementById("hero-caption-badge").textContent = slide.badge;
+      document.getElementById("hero-caption-title").textContent = slide.title;
+      document.getElementById("hero-caption-price").textContent = slide.priceText;
+
+      const prevIdx = (currentSlide - 1 + total) % total;
+      const nextIdx = (currentSlide + 1) % total;
+      document.querySelectorAll(".hero-plate").forEach((el) => {
+        const i = Number(el.dataset.index);
+        el.classList.remove("active", "prev", "next", "hidden-plate");
+        if (i === currentSlide) el.classList.add("active");
+        else if (i === prevIdx) el.classList.add("prev");
+        else if (i === nextIdx) el.classList.add("next");
+        else el.classList.add("hidden-plate");
+      });
+
+      Array.from(document.getElementById("hero-dots").children).forEach((btn, idx) => {
+        btn.className = `h-3 rounded-full border-2 border-[#2B0D0F] transition-all duration-300 ${idx === currentSlide ? 'w-8 bg-[#F9B824]' : 'w-3 bg-[#FDF0B8]/50'}`;
+      });
+    }
+
+    // ======= 3. FULL MENU DATA (Exact JOD Pricing) =======
+    const MENU_ITEMS = [
+      { id: "i7-chili", name: "Chili Oil", group: "Dimsum Kukus Isi 7", category: "Isi 7", price: 1.25, badge: "BEST SELLER", svg: DISH_SVGS.chili, desc: "7 pcs dimsum kukus hangat + chili oil pedas gurih." },
+      { id: "i7-km", name: "Keju / Mentai", group: "Dimsum Kukus Isi 7", category: "Isi 7", price: 1.50, badge: "FAVORIT", svg: DISH_SVGS.mentai, desc: "7 pcs dimsum kukus dengan topping keju atau mentai." },
+      { id: "i20-chili", name: "Chili Oil", group: "Dimsum Kukus Isi 20", category: "Isi 20", price: 4.00, badge: "HEMAT", svg: DISH_SVGS.chili, desc: "Paket puas 20 pcs dimsum kukus + chili oil khas." },
+      { id: "i20-all", name: "All Varian", group: "Dimsum Kukus Isi 20", category: "Isi 20", price: 4.25, badge: "BEST SELLER", svg: DISH_SVGS.mentai, desc: "20 pcs komplit campur chili oil, keju, dan mentai." },
+      { id: "i20-km", name: "Keju & Mentai", group: "Dimsum Kukus Isi 20", category: "Isi 20", price: 4.50, badge: "HOT!", svg: DISH_SVGS.mentai, desc: "20 pcs spesial perpaduan melimpah keju dan mentai." },
+      { id: "kg-besar", name: "Besar (Isi 2)", group: "Keju Goreng Lumer", category: "Keju Goreng", price: 1.75, badge: "LUMER", svg: DISH_SVGS.keju, desc: "2 pcs ukuran besar, renyah di luar keju lumer di dalam." },
+      { id: "kg-kecil", name: "Kecil (Isi 4)", group: "Keju Goreng Lumer", category: "Keju Goreng", price: 1.75, badge: "LUMER", svg: DISH_SVGS.keju, desc: "4 pcs ukuran kecil, pas untuk camilan bareng." },
+      { id: "chili-500", name: "Setengah Liter (500 ml)", group: "Chili Oil Only", category: "Chili Oil", price: null, badge: "VIA CHAT", svg: DISH_SVGS.bottle, desc: "Botol chili oil rumahan 500 ml. Harga via konfirmasi chat." }
+    ];
+
+    const FILTERS = ["Semua", "Isi 7", "Isi 20", "Keju Goreng", "Chili Oil"];
+    let activeFilter = "Semua";
+    let cart = [];
+
+    function renderFilters() {
+      document.getElementById("filter-pills").innerHTML = FILTERS.map((cat) => `
+        <button onclick="setFilter('${cat}')"
+          class="retro-btn px-5 py-2 rounded-full font-diner uppercase text-sm font-bold tracking-wide ${
+            cat === activeFilter ? 'bg-[#B3191F] text-[#FDF0B8]' : 'bg-[#FFF8E1] text-[#2B0D0F]'
+          }">${cat}</button>
+      `).join("");
+    }
+
+    function setFilter(cat) {
+      activeFilter = cat;
+      renderFilters();
+      renderMenu();
+    }
+
+    function renderMenu() {
+      const list = activeFilter === "Semua" ? MENU_ITEMS : MENU_ITEMS.filter((m) => m.category === activeFilter);
+      document.getElementById("menu-grid").innerHTML = list.map((item) => `
+        <article class="retro-card rounded-2xl p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="bg-[#B3191F] text-[#FDF0B8] font-diner text-[11px] font-bold uppercase px-2.5 py-0.5 rounded border-2 border-[#2B0D0F]">${item.badge}</span>
+              <span class="bg-[#FDF0B8] text-[#7A1015] font-diner text-[11px] font-bold uppercase px-2.5 py-0.5 rounded-full border border-[#2B0D0F]">${item.category}</span>
+            </div>
+            <div class="w-28 h-28 mx-auto my-2">${item.svg}</div>
+            <p class="font-diner text-[11px] font-bold uppercase tracking-wider text-[#7A1015] text-center">${item.group}</p>
+            <h3 class="font-slab text-xl uppercase text-center text-[#2B0D0F] mt-0.5">${item.name}</h3>
+            <p class="font-diner text-xs text-[#2B0D0F]/80 text-center mt-1.5">${item.desc}</p>
+          </div>
+          <div class="mt-4 pt-3 border-t-2 border-dashed border-[#2B0D0F] flex items-center justify-between gap-3">
+            <div class="font-mono-receipt font-bold text-[#B3191F]">
+              ${item.price !== null ? `<span class="text-xl">${item.price.toFixed(2)}</span> <span class="text-xs text-[#2B0D0F]">JOD</span>` : `<span class="text-xs uppercase text-[#7A1015]">Harga via chat</span>`}
+            </div>
+            <button onclick="addToCart('${item.id}')" class="retro-btn bg-[#FDF0B8] hover:bg-[#B3191F] hover:text-[#FDF0B8] text-[#2B0D0F] font-diner uppercase font-bold text-sm px-4 py-2 rounded-xl">
+              + TAMBAH
+            </button>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    // ======= 4. CART & PAPER RECEIPT OVERLAY =======
+    function addToCart(id) {
+      const item = MENU_ITEMS.find((m) => m.id === id);
+      if (!item) return;
+      const existing = cart.find((c) => c.id === id);
+      if (existing) existing.qty += 1;
+      else cart.push({ ...item, qty: 1 });
+
+      updateCartBadges(true);
+      renderReceipt();
+      showToast(`${item.group} - ${item.name} ditambahkan!`);
+    }
+
+    function updateQty(id, delta) {
+      const idx = cart.findIndex((c) => c.id === id);
+      if (idx === -1) return;
+      cart[idx].qty += delta;
+      if (cart[idx].qty <= 0) cart.splice(idx, 1);
+      updateCartBadges(false);
+      renderReceipt();
+    }
+
+    function removeItem(id) {
+      cart = cart.filter((c) => c.id !== id);
+      updateCartBadges(false);
+      renderReceipt();
+    }
+
+    function updateCartBadges(animate) {
+      const qty = cart.reduce((sum, i) => sum + i.qty, 0);
+      const total = cart.reduce((sum, i) => sum + (i.price !== null ? i.price * i.qty : 0), 0);
+      const hasChili = cart.some((i) => i.price === null);
+
+      const navBadge = document.getElementById("nav-cart-badge");
+      navBadge.textContent = qty;
+      if (animate) {
+        navBadge.classList.remove("badge-pop");
+        void navBadge.offsetWidth;
+        navBadge.classList.add("badge-pop");
+      }
+
+      document.getElementById("big-btn-count").textContent = `${qty} Item`;
+      document.getElementById("big-btn-total").textContent = hasChili ? `${total.toFixed(2)} JOD + Chili` : `${total.toFixed(2)} JOD`;
+    }
+
+    function renderReceipt() {
+      const list = document.getElementById("receipt-items-list");
+      const totalEl = document.getElementById("receipt-total-display");
+      const chiliNote = document.getElementById("receipt-chili-note");
+      const formErr = document.getElementById("form-error");
+
+      if (cart.length === 0) {
+        list.innerHTML = `<p class="text-center font-mono-receipt text-sm py-8 text-[#2B0D0F]/60">Keranjang masih kosong.<br/>Silakan pilih menu terlebih dahulu.</p>`;
+        totalEl.textContent = "0.00 JOD";
+        chiliNote.classList.add("hidden");
+        return;
+      }
+
+      formErr.classList.add("hidden");
+      let total = 0;
+      let hasChili = false;
+
+      list.innerHTML = cart.map((item) => {
+        const isConfirm = item.price === null;
+        if (isConfirm) hasChili = true;
+        const sub = isConfirm ? 0 : item.price * item.qty;
+        total += sub;
+
+        return `
+          <div class="font-mono-receipt border-b border-dotted border-[#2B0D0F]/30 pb-2.5">
+            <div class="flex items-baseline text-xs sm:text-sm font-bold">
+              <span class="uppercase">${item.group}: ${item.name}</span>
+              <span class="receipt-dots"></span>
+              <span class="shrink-0">${isConfirm ? 'VIA WA' : `${sub.toFixed(2)} JOD`}</span>
+            </div>
+            <div class="flex items-center justify-between mt-1.5">
+              <span class="text-[11px] text-[#7A1015]">${isConfirm ? 'Konfirmasi via WA' : `${item.price.toFixed(2)} JOD / item`}</span>
+              <div class="flex items-center gap-1">
+                <button type="button" onclick="updateQty('${item.id}', -1)" class="w-6 h-6 rounded border-2 border-[#2B0D0F] bg-[#FFF8E1] hover:bg-[#B3191F] hover:text-[#FDF0B8] font-bold leading-none">−</button>
+                <span class="w-6 text-center text-xs font-bold">${item.qty}</span>
+                <button type="button" onclick="updateQty('${item.id}', 1)" class="w-6 h-6 rounded border-2 border-[#2B0D0F] bg-[#FFF8E1] hover:bg-[#B3191F] hover:text-[#FDF0B8] font-bold leading-none">+</button>
+                <button type="button" onclick="removeItem('${item.id}')" title="Hapus" class="ml-1 w-6 h-6 rounded border-2 border-[#2B0D0F] bg-[#B3191F] text-[#FDF0B8] text-xs font-bold leading-none">×</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      totalEl.textContent = hasChili ? `${total.toFixed(2)} JOD + Chili Oil` : `${total.toFixed(2)} JOD`;
+      chiliNote.classList.toggle("hidden", !hasChili);
+    }
+
+    function openCartOverlay() {
+      const overlay = document.getElementById("cart-overlay");
+      const sheet = document.getElementById("cart-sheet");
+      document.getElementById("receipt-date").textContent = new Date().toLocaleString("id-ID", {
+        dateStyle: "medium",
+        timeStyle: "short"
+      });
+      renderReceipt();
+      overlay.classList.remove("hidden");
+      overlay.classList.add("flex");
+      sheet.classList.remove("receipt-animate-in");
+      void sheet.offsetWidth;
+      sheet.classList.add("receipt-animate-in");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeCartOverlay() {
+      const overlay = document.getElementById("cart-overlay");
+      overlay.classList.add("hidden");
+      overlay.classList.remove("flex");
+      document.body.style.overflow = "";
+    }
+
+    // Close on backdrop click
+    document.getElementById("cart-overlay").addEventListener("click", (e) => {
+      if (e.target.id === "cart-overlay") closeCartOverlay();
+    });
+
+    // ======= 5. WHATSAPP CHECKOUT =======
+    document.getElementById("order-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (cart.length === 0) {
+        document.getElementById("form-error").classList.remove("hidden");
+        return;
+      }
+
+      const name = document.getElementById("buyer-name").value.trim();
+      const payment = document.querySelector('input[name="payment-method"]:checked').value;
+      const notes = document.getElementById("buyer-notes").value.trim() || "-";
+
+      let total = 0;
+      let hasChili = false;
+      const lines = cart.map((item, idx) => {
+        if (item.price === null) {
+          hasChili = true;
+          return `${idx + 1}. ${item.group} - ${item.name} x${item.qty} (Harga via WA)`;
+        }
+        const sub = item.price * item.qty;
+        total += sub;
+        return `${idx + 1}. ${item.group} - ${item.name} x${item.qty} = ${sub.toFixed(2)} JOD`;
+      });
+
+      const totalStr = hasChili ? `${total.toFixed(2)} JOD (+ harga Chili Oil 0,5 L)` : `${total.toFixed(2)} JOD`;
+      const message =
+`*NOTA PESANAN - JURAGAN DIMSUM* 🥟
+--------------------------------
+${lines.join("\n")}
+--------------------------------
+*TOTAL:* ${totalStr}
+*Nama:* ${name}
+*Pembayaran:* ${payment}
+*Catatan:* ${notes}
+
+Terima kasih!`;
+
+      window.open(`https://wa.me/${NOMOR_WA}?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
+    });
+
+    let toastTimer;
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.remove("translate-x-[130%]", "opacity-0");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        t.classList.add("translate-x-[130%]", "opacity-0");
+      }, 2100);
+    }
+
+    // Boot
+    window.addEventListener("DOMContentLoaded", () => {
+      initCoverPhysics();
+      initCarousel();
+      renderFilters();
+      renderMenu();
+      updateCartBadges(false);
+    });
+  </script>
+</body>
+</html>
